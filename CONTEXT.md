@@ -7,11 +7,13 @@ security and CloudOps MVP.
 
 ## Current status
 
-- Repository bootstrap is in progress on `bootstrap/phase-0`.
-- The repository contract files define the working POC boundary and public
-  safety rules.
-- No AWS resources, Bedrock model calls, AgentCore deployment, SSM commands,
-  or credentials are in use yet.
+- Repository baseline is published on `bootstrap/phase-0`.
+- The first local workflow slice adds typed remediation contracts, synthetic
+  Inspector/EC2/SSM evidence, deterministic policy evaluation, and tests.
+- No AWS resources, AWS SDK calls, Bedrock model calls, AgentCore deployment,
+  SSM commands, or credentials are in use.
+- Validation passed: six focused tests, Python compilation, and the local
+  approval-pending demo.
 
 ## Confirmed decisions
 
@@ -24,9 +26,9 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-Create the first working local slice: typed remediation contracts, synthetic
-Inspector/EC2/SSM fixtures, a deterministic policy boundary, and focused
-tests. Keep it runnable without AWS or a paid model.
+Run and review the local synthetic workflow. Then add a real read-only AWS
+adapter only after the local output, sanitization, and public-safety contracts
+remain stable.
 
 ## Stop conditions
 

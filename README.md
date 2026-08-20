@@ -47,3 +47,18 @@ and `FINDING_01`.
 
 See [SPEC.md](SPEC.md) for the MVP contract and [CONTEXT.md](CONTEXT.md) for
 the current implementation state.
+
+## Local workflow slice
+
+The first runnable slice uses only synthetic, public-safe fixtures. It proves
+the typed triage, planning, policy, and verification boundaries without AWS or
+a model API:
+
+```bash
+uv sync --extra dev
+uv run pytest -q
+uv run agentcore-inspector-ssm-demo
+```
+
+The demo returns an approval-pending SSM patch recommendation for
+`FINDING_01`; it does not execute a command or contact AWS.
