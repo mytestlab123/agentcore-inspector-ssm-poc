@@ -14,8 +14,11 @@ security and CloudOps MVP.
   its tests use fakes and do not contact AWS.
 - No AWS resources, live AWS SDK calls, Bedrock model calls, AgentCore
   deployment, SSM commands, or credentials are in use.
-- Validation passed: six focused tests, Python compilation, and the local
+- Validation passed: ten focused tests, Python compilation, and the local
   approval-pending demo.
+- Live read-only preflight on 2026-08-20: personal profile `amit` identity
+  passed in `ap-southeast-1`, but zero EC2 instances matched the POC's
+  `Project` and `Environment` lab tags. No Inspector or adapter call ran.
 
 ## Confirmed decisions
 
@@ -28,9 +31,8 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-Review the Boto3 read-only adapter contract. The next safe runtime task is a
-scoped personal-account identity and cost preflight before one live
-read-only finding analysis.
+Provision a separately approved, disposable personal lab before attempting a
+live read-only finding analysis. Do not search or use unrelated resources.
 
 ## Stop conditions
 
