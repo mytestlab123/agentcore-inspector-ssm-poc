@@ -10,8 +10,10 @@ security and CloudOps MVP.
 - Repository baseline is published on `bootstrap/phase-0`.
 - The first local workflow slice adds typed remediation contracts, synthetic
   Inspector/EC2/SSM evidence, deterministic policy evaluation, and tests.
-- No AWS resources, AWS SDK calls, Bedrock model calls, AgentCore deployment,
-  SSM commands, or credentials are in use.
+- The next local slice adds Boto3 read-only adapters behind injected clients;
+  its tests use fakes and do not contact AWS.
+- No AWS resources, live AWS SDK calls, Bedrock model calls, AgentCore
+  deployment, SSM commands, or credentials are in use.
 - Validation passed: six focused tests, Python compilation, and the local
   approval-pending demo.
 
@@ -26,9 +28,9 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-Run and review the local synthetic workflow. Then add a real read-only AWS
-adapter only after the local output, sanitization, and public-safety contracts
-remain stable.
+Review the Boto3 read-only adapter contract. The next safe runtime task is a
+scoped personal-account identity and cost preflight before one live
+read-only finding analysis.
 
 ## Stop conditions
 

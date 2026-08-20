@@ -17,14 +17,14 @@ def evaluate(proposal: RemediationProposal, evidence: TriageEvidence) -> PolicyD
         return _blocked("OUT_OF_SCOPE_TARGET", "Target is not the approved disposable lab.")
     if not workload.ssm_managed:
         return _blocked("UNMANAGED_TARGET", "Target is not managed by SSM.")
-    if proposal.action.startswith("SSM_PATCH") and not finding.patch_available:
+    if proposal.action.startswith("SSM_PATCH") and finding.patch_available != "YES":
         return _blocked("PATCH_NOT_AVAILABLE", "No patch is available for the selected finding.")
-    if proposal.action == "SSM_PATCH_WITH_REBOOT" and not finding.reboot_required:
+    if proposal.action == "SSM_PATCH_WITH_REBOOT" and finding.reboot_required != "YES":
         return _blocked(
             "REBOOT_CLASSIFICATION_MISMATCH",
             "Proposal adds reboot impact not supported by the evidence.",
         )
-    if proposal.action == "SSM_PATCH_NO_REBOOT" and finding.reboot_required:
+    if proposal.action == "SSM_PATCH_NO_REBOOT" and finding.reboot_required != "NO":
         return _blocked(
             "REBOOT_CLASSIFICATION_MISMATCH",
             "Proposal removes required reboot impact from the evidence.",

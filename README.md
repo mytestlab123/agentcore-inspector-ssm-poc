@@ -62,3 +62,15 @@ uv run agentcore-inspector-ssm-demo
 
 The demo returns an approval-pending SSM patch recommendation for
 `FINDING_01`; it does not execute a command or contact AWS.
+
+## AWS read-only adapter
+
+The repository now includes a Boto3-backed evidence source for one explicitly
+bound lab finding. It uses only Inspector `list_findings`, EC2
+`describe_instances`, SSM `describe_instance_information`, and SSM
+`list_inventory_entries`. Runtime binding values remain local in `.env` or an
+equivalent secret store and are never returned by the workflow.
+
+The adapter is covered by fake-client tests and is not invoked by the local
+demo. A live run requires a later scoped personal-account decision; no AWS
+call is made during normal test or demo execution.

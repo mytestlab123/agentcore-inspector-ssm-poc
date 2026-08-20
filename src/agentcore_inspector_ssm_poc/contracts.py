@@ -17,11 +17,11 @@ class RawFinding(Contract):
     finding_alias: str = Field(pattern=r"^FINDING_[0-9]{2}$")
     resource_alias: str = Field(pattern=r"^EC2_LAB_[0-9]{2}$")
     severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
-    cve: str = Field(pattern=r"^CVE-20XX-[0-9]{4}$")
+    cve: str = Field(pattern=r"^CVE-(?:20XX|[0-9]{4})-[0-9]{4,}$")
     package_name: str
     installed_version: str
-    patch_available: bool
-    reboot_required: bool
+    patch_available: Literal["YES", "NO", "UNKNOWN"]
+    reboot_required: Literal["YES", "NO", "UNKNOWN"]
     untrusted_title: str
 
 
@@ -31,17 +31,18 @@ class SafeFindingEvidence(Contract):
     finding_alias: str = Field(pattern=r"^FINDING_[0-9]{2}$")
     resource_alias: str = Field(pattern=r"^EC2_LAB_[0-9]{2}$")
     severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
-    cve: str = Field(pattern=r"^CVE-20XX-[0-9]{4}$")
+    cve: str = Field(pattern=r"^CVE-(?:20XX|[0-9]{4})-[0-9]{4,}$")
     package_name: str
     installed_version: str
-    patch_available: bool
-    reboot_required: bool
+    patch_available: Literal["YES", "NO", "UNKNOWN"]
+    reboot_required: Literal["YES", "NO", "UNKNOWN"]
 
 
 class WorkloadEvidence(Contract):
     resource_alias: str = Field(pattern=r"^EC2_LAB_[0-9]{2}$")
     environment: Literal["LAB"]
     ssm_managed: bool
+    inventory_package_observed: bool
     project_tag: Literal["agentcore-inspector-ssm-poc"]
 
 

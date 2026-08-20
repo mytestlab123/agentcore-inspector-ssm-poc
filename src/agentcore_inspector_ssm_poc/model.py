@@ -14,7 +14,11 @@ class ScriptedPlanner:
 
     def propose(self, evidence: TriageEvidence) -> object:
         finding = evidence.finding
-        if not evidence.workload.ssm_managed or not finding.patch_available:
+        if (
+            not evidence.workload.ssm_managed
+            or finding.patch_available != "YES"
+            or finding.reboot_required == "UNKNOWN"
+        ):
             return {
                 "finding_alias": finding.finding_alias,
                 "target_alias": finding.resource_alias,
@@ -24,7 +28,7 @@ class ScriptedPlanner:
                 "confidence": "MEDIUM",
             }
 
-        if finding.reboot_required:
+        if finding.reboot_required == "YES":
             return {
                 "finding_alias": finding.finding_alias,
                 "target_alias": finding.resource_alias,

@@ -8,32 +8,27 @@ from .contracts import (
     VerificationResult,
     WorkflowResult,
 )
-from .fixtures import FINDINGS, WORKLOADS
 from .model import Planner, ScriptedPlanner
 from .policy import evaluate
-from .sanitization import sanitize_finding
+from .sources import EvidenceSource, EvidenceSourceError, SyntheticEvidenceSource
 
 
 class RemediationCoordinator:
     """Coordinate a local read-only workflow without calling AWS or a model API."""
 
-    def __init__(self, planner: Planner | None = None) -> None:
+    def __init__(
+        self,
+        planner: Planner | None = None,
+        evidence_source: EvidenceSource | None = None,
+    ) -> None:
         self.planner = planner or ScriptedPlanner()
+        self.evidence_source = evidence_source or SyntheticEvidenceSource()
 
     def run(self, finding_alias: str) -> WorkflowResult:
-        finding = FINDINGS.get(finding_alias)
-        if finding is None:
-            return self._blocked(finding_alias, "Selected synthetic finding does not exist.")
-
-        workload = WORKLOADS.get(finding.resource_alias)
-        if workload is None:
-            return self._blocked(finding_alias, "No synthetic workload exists for the finding.")
-
-        evidence = TriageEvidence(
-            finding=sanitize_finding(finding),
-            workload=workload,
-            evidence_sources=("INSPECTOR", "EC2", "SSM"),
-        )
+        try:
+            evidence = self.evidence_source.collect(finding_alias)
+        except EvidenceSourceError as exc:
+            return self._blocked(finding_alias, str(exc))
         try:
             proposal = RemediationProposal.model_validate(self.planner.propose(evidence))
         except ValidationError:
