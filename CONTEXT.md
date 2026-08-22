@@ -12,8 +12,8 @@ security and CloudOps MVP.
   Inspector/EC2/SSM evidence, deterministic policy evaluation, and tests.
 - The next local slice adds Boto3 read-only adapters behind injected clients;
   its tests use fakes and do not contact AWS.
-- No AWS resources, live AWS SDK calls, Bedrock model calls, AgentCore
-  deployment, SSM commands, or credentials are in use.
+- No Bedrock model calls, AgentCore deployment, SSM commands, or credentials
+  are in use. Live AWS use is limited to the disposable Inspector lab below.
 - Validation passed: ten focused tests, Python compilation, and the local
   approval-pending demo.
 - Live read-only preflight on 2026-08-20: personal profile `amit` identity
@@ -34,16 +34,17 @@ security and CloudOps MVP.
   five additions: one `t3.micro`, one zero-ingress security group, one EC2 SSM
   role, one inline role policy, and one instance profile. It creates no VPC,
   subnet, route, IGW, NAT, endpoint, EIP, or load balancer.
-- Live apply on 2026-08-22 created the five approved resources. The initial
-  IAM create rejected duplicate case-insensitive tag keys after the security
-  group was created; Terraform was corrected to use an IAM-safe tag subset and
-  then completed the remaining resources. The target is running, SSM Online,
-  has zero inbound rules, requires IMDSv2, and deletes its root volume on
-  termination. Inspector has not yet produced a finding.
-- Local implementation commit `1520b06` adds the lab lifecycle. Its push to
-  the existing public remote stopped because GitHub reports the repository is
-  archived and read-only. No attempt was made to unarchive it or create a
-  replacement repository.
+- The first lab target was destroyed and cleanup verified zero POC instances,
+  volumes, snapshots, security groups, role, and instance profile before a
+  replacement was created.
+- The current five-resource lab uses a validated AWS-owned older AL2023
+  fixture. It is running, SSM Online, has zero inbound rules, requires IMDSv2,
+  and deletes its root volume on termination. The bounded Inspector watcher
+  will poll for a package finding for up to eight hours and destroy the lab if
+  no usable finding appears.
+- The lifecycle, static-key profile handling, existing-network preflight,
+  bounded watcher, and old-fixture validation are published to the public
+  remote through the current branch head.
 
 ## Confirmed decisions
 
@@ -57,10 +58,11 @@ security and CloudOps MVP.
 ## Next implementation step
 
 Wait for one Inspector package finding, then collect only its sanitized
-evidence. Do not issue an SSM command without a separate target-bound,
-expiring human approval. If no usable finding is available by the approved
-end-of-day cutoff, `scripts/await-inspector-finding.sh` destroys the lab and
-runs cleanup verification.
+evidence. Do not issue an SSM command without the separate target-bound,
+expiring human approval required by `SPEC.md`. If no usable finding is
+available by the eight-hour watcher deadline,
+`scripts/await-inspector-finding.sh` destroys the lab and runs cleanup
+verification.
 
 ## Stop conditions
 
