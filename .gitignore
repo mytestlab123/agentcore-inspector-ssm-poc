@@ -23,6 +23,8 @@ build/
 *.tfstate.*
 crash.log
 crash.*.log
+infra/local.auto.tfvars.json
+infra/*.tfplan
 
 # Local evidence and generated output
 evidence/local/

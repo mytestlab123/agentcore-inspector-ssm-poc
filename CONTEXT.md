@@ -19,6 +19,14 @@ security and CloudOps MVP.
 - Live read-only preflight on 2026-08-20: personal profile `amit` identity
   passed in `ap-southeast-1`, but zero EC2 instances matched the POC's
   `Project` and `Environment` lab tags. No Inspector or adapter call ran.
+- The approved live-lab implementation now has a Terraform root and
+  `scripts/lab.sh` lifecycle command. It creates only one `t3.micro` AL2023
+  instance, zero-ingress security group, EC2 SSM role, and profile; cleanup is
+  a Terraform destroy plus tagged-resource verification.
+- Read-only account discovery on 2026-08-22 found zero EC2 instances and
+  already-enabled Inspector EC2 scanning. The repo-owned Boto3 preflight then
+  stopped on an expired SSO token before Terraform initialization or any AWS
+  mutation.
 
 ## Confirmed decisions
 
@@ -31,8 +39,9 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-Provision a separately approved, disposable personal lab before attempting a
-live read-only finding analysis. Do not search or use unrelated resources.
+After Amit renews the `amit` SSO session and confirms `go`, rerun only STS,
+then run `scripts/lab.sh plan` and apply the approved disposable lab. Do not
+search or use unrelated resources.
 
 ## Stop conditions
 
