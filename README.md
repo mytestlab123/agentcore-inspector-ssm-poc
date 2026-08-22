@@ -80,9 +80,9 @@ call is made during normal test or demo execution.
 The approved live-lab path is deterministic and intentionally small:
 
 ```bash
-LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY scripts/lab.sh preflight
-LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY scripts/lab.sh plan
-LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY scripts/lab.sh apply
+LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY LAB_AMI_ID=AMI_ID_LOCAL_ONLY scripts/lab.sh preflight
+LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY LAB_AMI_ID=AMI_ID_LOCAL_ONLY scripts/lab.sh plan
+LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY LAB_AMI_ID=AMI_ID_LOCAL_ONLY scripts/lab.sh apply
 # ...run only a separately approved, target-bound SSM remediation...
 scripts/lab.sh destroy
 ```

@@ -19,12 +19,14 @@ personal_env=(env -u AWS_PROFILE -u AWS_DEFAULT_PROFILE -u AWS_REGION -u AWS_DEF
 run_preflight() {
   : "${LAB_VPC_ID:?Set LAB_VPC_ID to the approved existing VPC ID}"
   : "${LAB_SUBNET_ID:?Set LAB_SUBNET_ID to the approved existing subnet ID}"
+  : "${LAB_AMI_ID:?Set LAB_AMI_ID to the approved old Amazon Linux 2023 AMI ID}"
   "${personal_env[@]}" uv --directory "$repo_root" run python -m agentcore_inspector_ssm_poc.lab_preflight \
     --profile "$profile" \
     --region "$region" \
     --ttl "$ttl" \
     --vpc-id "$LAB_VPC_ID" \
     --subnet-id "$LAB_SUBNET_ID" \
+    --ami-id "$LAB_AMI_ID" \
     --write-tfvars "$tfvars_path"
 }
 

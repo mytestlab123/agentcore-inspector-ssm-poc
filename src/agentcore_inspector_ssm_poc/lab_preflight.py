@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -91,12 +91,30 @@ def _inspector_ec2_enabled(inspector: Any) -> bool:
     return state == "ENABLED"
 
 
+def _validate_old_al2023_ami(ec2: Any, ami_id: str) -> None:
+    images = ec2.describe_images(ImageIds=[ami_id], Owners=["amazon"]).get("Images", [])
+    if len(images) != 1:
+        raise PreflightError("The selected AMI is not resolved exactly once as AWS-owned.")
+    image = images[0]
+    if image.get("State") != "available" or image.get("Architecture") != "x86_64":
+        raise PreflightError("The selected AMI must be available and x86_64.")
+    if not image.get("Name", "").startswith("al2023-ami-"):
+        raise PreflightError("The selected AMI must be an Amazon Linux 2023 image.")
+    try:
+        created_at = datetime.fromisoformat(image["CreationDate"].replace("Z", "+00:00"))
+    except (KeyError, ValueError) as exc:
+        raise PreflightError("The selected AMI has no usable creation date.") from exc
+    if created_at > datetime.now(UTC) - timedelta(days=30):
+        raise PreflightError("The selected AMI must be at least 30 days old for this fixture.")
+
+
 def run(
     profile: str,
     region: str,
     ttl: str,
     vpc_id: str,
     subnet_id: str,
+    ami_id: str,
     tfvars_path: Path,
 ) -> dict[str, object]:
     """Check account and service boundaries, then write ignored Terraform inputs."""
@@ -117,6 +135,7 @@ def run(
         raise PreflightError("Inspector EC2 scanning is not already enabled; this POC will not enable it account-wide.")
 
     _validate_existing_subnet(ec2, vpc_id, subnet_id)
+    _validate_old_al2023_ami(ec2, ami_id)
     created_on = datetime.now(UTC).date().isoformat()
     tfvars_path.parent.mkdir(parents=True, exist_ok=True)
     tfvars_path.write_text(
@@ -126,6 +145,7 @@ def run(
                 "aws_region": region,
                 "expected_account_id": account_id,
                 "subnet_id": subnet_id,
+                "lab_ami_id": ami_id,
                 "ttl": ttl,
                 "created_on": created_on,
             },
@@ -141,6 +161,7 @@ def run(
         "existing_ec2_instances": 0,
         "inspector_ec2_scanning": "ENABLED",
         "existing_vpc": "APPROVED_AND_AVAILABLE",
+        "old_al2023_ami": "AWS_OWNED_AND_VALIDATED",
         "approved_public_ipv4": "NO_INGRESS_HTTPS_EGRESS_ONLY",
         "ttl": ttl,
         "terraform_inputs_written": str(tfvars_path),
@@ -154,6 +175,7 @@ def main() -> int:
     parser.add_argument("--ttl", default=date.today().strftime("%d-%m-%y"))
     parser.add_argument("--vpc-id", required=True)
     parser.add_argument("--subnet-id", required=True)
+    parser.add_argument("--ami-id", required=True)
     parser.add_argument("--write-tfvars", type=Path, required=True)
     args = parser.parse_args()
 
@@ -164,6 +186,7 @@ def main() -> int:
             args.ttl,
             args.vpc_id,
             args.subnet_id,
+            args.ami_id,
             args.write_tfvars,
         )
     except PreflightError as exc:

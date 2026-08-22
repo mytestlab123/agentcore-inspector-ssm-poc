@@ -13,7 +13,8 @@ data "aws_ssm_parameter" "al2023" {
 }
 
 locals {
-  project = "agentcore-inspector-ssm-poc"
+  project    = "agentcore-inspector-ssm-poc"
+  lab_ami_id = coalesce(var.lab_ami_id, data.aws_ssm_parameter.al2023.value)
   tags = {
     Name                   = "agentcore-inspector-ssm-lab-v02"
     Project                = local.project
@@ -151,7 +152,7 @@ resource "aws_security_group" "lab" {
 }
 
 resource "aws_instance" "lab" {
-  ami                         = data.aws_ssm_parameter.al2023.value
+  ami                         = local.lab_ami_id
   instance_type               = "t3.micro"
   subnet_id                   = data.aws_subnet.lab.id
   associate_public_ip_address = true

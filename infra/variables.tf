@@ -22,6 +22,13 @@ variable "subnet_id" {
   sensitive   = true
 }
 
+variable "lab_ami_id" {
+  type        = string
+  description = "Runtime-only AMI selected by the preflight script."
+  sensitive   = true
+  default     = null
+}
+
 variable "ttl" {
   type        = string
   description = "Required cleanup date in DD-MM-YY format."
