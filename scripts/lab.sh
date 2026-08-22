@@ -11,12 +11,13 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 infra_dir="$repo_root/infra"
 tfvars_path="$infra_dir/local.auto.tfvars.json"
 plan_path="$infra_dir/lab.tfplan"
-profile="${AWS_PROFILE:-amit}"
-region="${AWS_REGION:-ap-southeast-1}"
+profile="amit"
+region="ap-southeast-1"
 ttl="${LAB_TTL:-$(date +%d-%m-%y)}"
+personal_env=(env -u AWS_PROFILE -u AWS_DEFAULT_PROFILE -u AWS_REGION -u AWS_DEFAULT_REGION)
 
 run_preflight() {
-  uv --directory "$repo_root" run python -m agentcore_inspector_ssm_poc.lab_preflight \
+  "${personal_env[@]}" uv --directory "$repo_root" run python -m agentcore_inspector_ssm_poc.lab_preflight \
     --profile "$profile" \
     --region "$region" \
     --ttl "$ttl" \
@@ -29,19 +30,19 @@ case "$action" in
     ;;
   plan)
     run_preflight
-    terraform -chdir="$infra_dir" init
-    terraform -chdir="$infra_dir" plan -out="$plan_path"
+    "${personal_env[@]}" terraform -chdir="$infra_dir" init
+    "${personal_env[@]}" terraform -chdir="$infra_dir" plan -out="$plan_path"
     ;;
   apply)
     run_preflight
-    terraform -chdir="$infra_dir" init
-    terraform -chdir="$infra_dir" plan -out="$plan_path"
-    terraform -chdir="$infra_dir" apply "$plan_path"
+    "${personal_env[@]}" terraform -chdir="$infra_dir" init
+    "${personal_env[@]}" terraform -chdir="$infra_dir" plan -out="$plan_path"
+    "${personal_env[@]}" terraform -chdir="$infra_dir" apply "$plan_path"
     ;;
   destroy)
-    terraform -chdir="$infra_dir" init
-    terraform -chdir="$infra_dir" destroy -auto-approve
-    uv --directory "$repo_root" run python -m agentcore_inspector_ssm_poc.lab_cleanup \
+    "${personal_env[@]}" terraform -chdir="$infra_dir" init
+    "${personal_env[@]}" terraform -chdir="$infra_dir" destroy -auto-approve
+    "${personal_env[@]}" uv --directory "$repo_root" run python -m agentcore_inspector_ssm_poc.lab_cleanup \
       --profile "$profile" \
       --region "$region"
     ;;

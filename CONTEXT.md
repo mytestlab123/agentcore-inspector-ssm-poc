@@ -24,9 +24,10 @@ security and CloudOps MVP.
   instance, zero-ingress security group, EC2 SSM role, and profile; cleanup is
   a Terraform destroy plus tagged-resource verification.
 - Read-only account discovery on 2026-08-22 found zero EC2 instances and
-  already-enabled Inspector EC2 scanning. The repo-owned Boto3 preflight then
-  stopped on an expired SSO token before Terraform initialization or any AWS
-  mutation.
+  already-enabled Inspector EC2 scanning. The repo-owned Boto3 preflight uses
+  the static-key `amit` profile while clearing inherited office-profile
+  variables; it stopped because this account has no default VPC. No Terraform
+  initialization or AWS mutation ran.
 - Local implementation commit `1520b06` adds the lab lifecycle. Its push to
   the existing public remote stopped because GitHub reports the repository is
   archived and read-only. No attempt was made to unarchive it or create a
@@ -43,10 +44,12 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-After Amit renews the `amit` SSO session and confirms `go`, rerun only STS,
-then run `scripts/lab.sh plan` and apply the approved disposable lab. Before
-publishing, Amit must decide whether to unarchive the existing repository or
-name a replacement destination. Do not search or use unrelated resources.
+Before any apply, Amit must approve a replacement network design. The approved
+default-VPC-only design cannot proceed because no default VPC exists. Do not
+create a VPC, subnet, Internet Gateway, NAT Gateway, public IP, VPC endpoint,
+or route without a new explicit plan. The public remote has been unarchived;
+push the local public-safe commits once the current local documentation update
+is committed.
 
 ## Stop conditions
 
