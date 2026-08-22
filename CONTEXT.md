@@ -27,6 +27,10 @@ security and CloudOps MVP.
   already-enabled Inspector EC2 scanning. The repo-owned Boto3 preflight then
   stopped on an expired SSO token before Terraform initialization or any AWS
   mutation.
+- Local implementation commit `1520b06` adds the lab lifecycle. Its push to
+  the existing public remote stopped because GitHub reports the repository is
+  archived and read-only. No attempt was made to unarchive it or create a
+  replacement repository.
 
 ## Confirmed decisions
 
@@ -40,8 +44,9 @@ security and CloudOps MVP.
 ## Next implementation step
 
 After Amit renews the `amit` SSO session and confirms `go`, rerun only STS,
-then run `scripts/lab.sh plan` and apply the approved disposable lab. Do not
-search or use unrelated resources.
+then run `scripts/lab.sh plan` and apply the approved disposable lab. Before
+publishing, Amit must decide whether to unarchive the existing repository or
+name a replacement destination. Do not search or use unrelated resources.
 
 ## Stop conditions
 
