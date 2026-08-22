@@ -87,6 +87,14 @@ LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY scripts/lab.sh a
 scripts/lab.sh destroy
 ```
 
+After an approved apply, start the bounded Inspector watcher to enforce the
+cleanup deadline. It exits when a finding appears; otherwise it destroys the
+lab and runs the cleanup verification after eight hours.
+
+```bash
+scripts/await-inspector-finding.sh
+```
+
 Preflight is read-only. It requires the `amit` profile, zero pre-existing EC2
 instances, already-enabled Inspector EC2 scanning, and an explicitly approved
 existing VPC/subnet. It writes resource identifiers only to ignored local

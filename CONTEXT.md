@@ -59,7 +59,8 @@ security and CloudOps MVP.
 Wait for one Inspector package finding, then collect only its sanitized
 evidence. Do not issue an SSM command without a separate target-bound,
 expiring human approval. If no usable finding is available by the approved
-end-of-day cutoff, destroy the lab and run cleanup verification.
+end-of-day cutoff, `scripts/await-inspector-finding.sh` destroys the lab and
+runs cleanup verification.
 
 ## Stop conditions
 
