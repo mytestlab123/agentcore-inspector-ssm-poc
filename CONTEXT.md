@@ -26,8 +26,14 @@ security and CloudOps MVP.
 - Read-only account discovery on 2026-08-22 found zero EC2 instances and
   already-enabled Inspector EC2 scanning. The repo-owned Boto3 preflight uses
   the static-key `amit` profile while clearing inherited office-profile
-  variables; it stopped because this account has no default VPC. No Terraform
-  initialization or AWS mutation ran.
+  variables. The earlier default-VPC condition was replaced by an exact,
+  operator-supplied existing VPC/subnet condition; it creates no networking.
+- The approved existing Singapore network passes preflight: zero existing EC2
+  instances, Inspector EC2 scanning enabled, one attached existing IGW, and a
+  public subnet with an existing IGW default route. Terraform plan is exactly
+  five additions: one `t3.micro`, one zero-ingress security group, one EC2 SSM
+  role, one inline role policy, and one instance profile. It creates no VPC,
+  subnet, route, IGW, NAT, endpoint, EIP, or load balancer. No apply ran.
 - Local implementation commit `1520b06` adds the lab lifecycle. Its push to
   the existing public remote stopped because GitHub reports the repository is
   archived and read-only. No attempt was made to unarchive it or create a
@@ -44,12 +50,11 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-Before any apply, Amit must approve a replacement network design. The approved
-default-VPC-only design cannot proceed because no default VPC exists. Do not
-create a VPC, subnet, Internet Gateway, NAT Gateway, public IP, VPC endpoint,
-or route without a new explicit plan. The public remote has been unarchived;
-push the local public-safe commits once the current local documentation update
-is committed.
+After Amit explicitly approves the five-add Terraform plan, run the approved
+existing-VPC/subnet apply. Do not create a VPC, subnet, Internet Gateway, NAT
+Gateway, VPC endpoint, route, EIP, or load balancer. The public remote has
+been unarchived and currently contains the committed public-safe lifecycle
+implementation.
 
 ## Stop conditions
 

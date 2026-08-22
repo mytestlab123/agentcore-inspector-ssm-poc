@@ -18,7 +18,7 @@ variable "expected_account_id" {
 
 variable "subnet_id" {
   type        = string
-  description = "An existing default-VPC subnet selected by the preflight script."
+  description = "An explicitly approved existing VPC subnet validated by preflight."
   sensitive   = true
 }
 

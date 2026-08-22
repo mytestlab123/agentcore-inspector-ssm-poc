@@ -36,26 +36,51 @@ def _instances(ec2: Any) -> list[dict[str, Any]]:
     ]
 
 
-def _select_default_subnet(ec2: Any) -> str:
-    vpcs = ec2.describe_vpcs(Filters=[{"Name": "isDefault", "Values": ["true"]}]).get("Vpcs", [])
-    if len(vpcs) != 1:
-        raise PreflightError("Exactly one existing default VPC is required; none will be created.")
+def _validate_existing_subnet(ec2: Any, vpc_id: str, subnet_id: str) -> None:
+    """Require the exact operator-selected network; never discover one to reuse."""
 
-    subnets = ec2.describe_subnets(Filters=[{"Name": "vpc-id", "Values": [vpcs[0]["VpcId"]]}]).get(
-        "Subnets", []
+    vpcs = ec2.describe_vpcs(VpcIds=[vpc_id]).get("Vpcs", [])
+    if len(vpcs) != 1 or vpcs[0].get("State") != "available":
+        raise PreflightError("The selected existing VPC is unavailable; none will be created.")
+
+    subnets = ec2.describe_subnets(SubnetIds=[subnet_id]).get("Subnets", [])
+    if len(subnets) != 1:
+        raise PreflightError("The selected subnet was not resolved exactly once.")
+    subnet = subnets[0]
+    if subnet.get("VpcId") != vpc_id:
+        raise PreflightError("The selected subnet does not belong to the selected VPC.")
+    if (
+        subnet.get("State") != "available"
+        or subnet.get("MapPublicIpOnLaunch") is not True
+        or subnet.get("AvailableIpAddressCount", 0) < 1
+    ):
+        raise PreflightError("The selected subnet cannot support the approved public IPv4 design.")
+
+    igws = ec2.describe_internet_gateways(
+        Filters=[{"Name": "attachment.vpc-id", "Values": [vpc_id]}]
+    ).get("InternetGateways", [])
+    if len(igws) != 1:
+        raise PreflightError("The selected VPC must have exactly one attached Internet Gateway.")
+
+    route_tables = ec2.describe_route_tables(
+        Filters=[{"Name": "association.subnet-id", "Values": [subnet_id]}]
+    ).get("RouteTables", [])
+    if not route_tables:
+        route_tables = ec2.describe_route_tables(
+            Filters=[
+                {"Name": "vpc-id", "Values": [vpc_id]},
+                {"Name": "association.main", "Values": ["true"]},
+            ]
+        ).get("RouteTables", [])
+    if len(route_tables) != 1:
+        raise PreflightError("The selected subnet must resolve to exactly one route table.")
+    has_igw_default_route = any(
+        route.get("DestinationCidrBlock") == "0.0.0.0/0"
+        and route.get("GatewayId", "").startswith("igw-")
+        for route in route_tables[0].get("Routes", [])
     )
-    eligible = sorted(
-        subnet["SubnetId"]
-        for subnet in subnets
-        if subnet.get("State") == "available"
-        and subnet.get("MapPublicIpOnLaunch") is True
-        and subnet.get("AvailableIpAddressCount", 0) > 0
-    )
-    if not eligible:
-        raise PreflightError(
-            "No usable default-VPC subnet supports the explicitly approved public IPv4 design."
-        )
-    return eligible[0]
+    if not has_igw_default_route:
+        raise PreflightError("The selected subnet lacks the required existing Internet Gateway default route.")
 
 
 def _inspector_ec2_enabled(inspector: Any) -> bool:
@@ -66,7 +91,14 @@ def _inspector_ec2_enabled(inspector: Any) -> bool:
     return state == "ENABLED"
 
 
-def run(profile: str, region: str, ttl: str, tfvars_path: Path) -> dict[str, object]:
+def run(
+    profile: str,
+    region: str,
+    ttl: str,
+    vpc_id: str,
+    subnet_id: str,
+    tfvars_path: Path,
+) -> dict[str, object]:
     """Check account and service boundaries, then write ignored Terraform inputs."""
 
     import boto3
@@ -84,7 +116,7 @@ def run(profile: str, region: str, ttl: str, tfvars_path: Path) -> dict[str, obj
     if not _inspector_ec2_enabled(inspector):
         raise PreflightError("Inspector EC2 scanning is not already enabled; this POC will not enable it account-wide.")
 
-    subnet_id = _select_default_subnet(ec2)
+    _validate_existing_subnet(ec2, vpc_id, subnet_id)
     created_on = datetime.now(UTC).date().isoformat()
     tfvars_path.parent.mkdir(parents=True, exist_ok=True)
     tfvars_path.write_text(
@@ -108,7 +140,7 @@ def run(profile: str, region: str, ttl: str, tfvars_path: Path) -> dict[str, obj
         "region": region,
         "existing_ec2_instances": 0,
         "inspector_ec2_scanning": "ENABLED",
-        "default_vpc": "AVAILABLE",
+        "existing_vpc": "APPROVED_AND_AVAILABLE",
         "approved_public_ipv4": "NO_INGRESS_HTTPS_EGRESS_ONLY",
         "ttl": ttl,
         "terraform_inputs_written": str(tfvars_path),
@@ -120,11 +152,20 @@ def main() -> int:
     parser.add_argument("--profile", default="amit")
     parser.add_argument("--region", default=REGION)
     parser.add_argument("--ttl", default=date.today().strftime("%d-%m-%y"))
+    parser.add_argument("--vpc-id", required=True)
+    parser.add_argument("--subnet-id", required=True)
     parser.add_argument("--write-tfvars", type=Path, required=True)
     args = parser.parse_args()
 
     try:
-        result = run(args.profile, args.region, args.ttl, args.write_tfvars)
+        result = run(
+            args.profile,
+            args.region,
+            args.ttl,
+            args.vpc_id,
+            args.subnet_id,
+            args.write_tfvars,
+        )
     except PreflightError as exc:
         print(f"NO-GO: {exc}", file=sys.stderr)
         return 2

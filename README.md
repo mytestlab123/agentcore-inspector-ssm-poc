@@ -80,22 +80,22 @@ call is made during normal test or demo execution.
 The approved live-lab path is deterministic and intentionally small:
 
 ```bash
-scripts/lab.sh preflight
-scripts/lab.sh plan
-scripts/lab.sh apply
+LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY scripts/lab.sh preflight
+LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY scripts/lab.sh plan
+LAB_VPC_ID=VPC_ID_LOCAL_ONLY LAB_SUBNET_ID=SUBNET_ID_LOCAL_ONLY scripts/lab.sh apply
 # ...run only a separately approved, target-bound SSM remediation...
 scripts/lab.sh destroy
 ```
 
 Preflight is read-only. It requires the `amit` profile, zero pre-existing EC2
-instances, already-enabled Inspector EC2 scanning, and a usable existing
-default-VPC subnet. It writes resource identifiers only to ignored local
+instances, already-enabled Inspector EC2 scanning, and an explicitly approved
+existing VPC/subnet. It writes resource identifiers only to ignored local
 Terraform inputs. Terraform creates one `t3.micro` Amazon Linux 2023 instance,
 an empty-ingress security group, and the least-privilege EC2 SSM role/profile.
 No VPC, NAT, endpoint, EIP, load balancer, database, bucket, ECR repository,
 or AgentCore service is created by this command.
 
-The default-VPC instance receives the separately approved public IPv4 address
+The existing-VPC instance receives the separately approved public IPv4 address
 solely for SSM and Inspector HTTPS access. It has no inbound access, no SSH
 key, IMDSv2 required, and DNS/HTTPS-only egress. `destroy` removes the Terraform
 resources and performs a tagged EC2, volume, snapshot, security-group, role,
