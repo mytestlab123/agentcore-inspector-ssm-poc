@@ -34,6 +34,35 @@ An operator can use a CLI or small demo UI to:
 - The project proceeds directly toward the end-to-end MVP; avoid artificial
   phase paperwork or repeated learning-review cycles.
 
+## Operating model and authorization
+
+This project is spec-driven. When Amit gives an explicit high-level operational
+approval for a bounded outcome in this SPEC, implementation proceeds through
+the necessary in-spec sequence without asking again at each normal step. That
+includes repository edits and publication, read-only AWS discovery, approved
+Terraform plan/apply/destroy actions, readiness waits, sanitized evidence
+collection, deterministic validation, and the defined cleanup path.
+
+An implementation must still stop for a real scope or safety change: a new AWS
+service or resource class not named here, a higher cost ceiling, public inbound
+access, a different account or region, a paid model or external service not
+listed here, destructive action outside the disposable lab, missing cleanup,
+or any target-bound remediation approval. A model recommendation never grants
+the final SSM mutation approval.
+
+### Vulnerability-fixture direction
+
+For the EC2/SSM demonstration, use an AWS-owned, supported but intentionally
+older Amazon Linux 2023 AMI selected at runtime after owner, region, age, SSM,
+and network preflight checks. Do not use a malicious image, a public exploit,
+or an end-of-life operating system as the primary fixture. Destroy the current
+lab target before replacing it, so the POC never runs overlapping EC2 targets.
+
+Amazon ECR/container scanning may be documented only as a separate comparison
+path. It is not part of the EC2-to-SSM remediation MVP unless this SPEC is
+explicitly expanded to include ECR, registry scanning, and image rebuild
+remediation.
+
 ## Non-negotiable controls
 
 - The LLM cannot create, widen, reuse, or bypass approval.
