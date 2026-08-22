@@ -30,6 +30,14 @@ locals {
     phase                  = "live-lab"
     PublicExposureApproved = "yes-no-ingress-https-egress-only"
   }
+
+  # IAM treats tag keys as case-insensitive. EC2 keeps the capitalized aliases
+  # needed by the runtime scope check, while IAM receives the required lowercase
+  # tag keys only.
+  iam_tags = {
+    for key, value in local.tags : key => value
+    if key != "Project" && key != "Environment"
+  }
 }
 
 resource "aws_iam_role" "ec2_ssm" {
@@ -44,7 +52,7 @@ resource "aws_iam_role" "ec2_ssm" {
     }]
   })
 
-  tags = local.tags
+  tags = local.iam_tags
 }
 
 resource "aws_iam_role_policy" "ec2_ssm_core" {
@@ -105,7 +113,7 @@ resource "aws_iam_role_policy" "ec2_ssm_core" {
 resource "aws_iam_instance_profile" "ec2_ssm" {
   name = "agentcore-inspector-ssm-lab-ec2-v02"
   role = aws_iam_role.ec2_ssm.name
-  tags = local.tags
+  tags = local.iam_tags
 }
 
 resource "aws_security_group" "lab" {

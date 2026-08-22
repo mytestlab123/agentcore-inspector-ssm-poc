@@ -33,7 +33,13 @@ security and CloudOps MVP.
   public subnet with an existing IGW default route. Terraform plan is exactly
   five additions: one `t3.micro`, one zero-ingress security group, one EC2 SSM
   role, one inline role policy, and one instance profile. It creates no VPC,
-  subnet, route, IGW, NAT, endpoint, EIP, or load balancer. No apply ran.
+  subnet, route, IGW, NAT, endpoint, EIP, or load balancer.
+- Live apply on 2026-08-22 created the five approved resources. The initial
+  IAM create rejected duplicate case-insensitive tag keys after the security
+  group was created; Terraform was corrected to use an IAM-safe tag subset and
+  then completed the remaining resources. The target is running, SSM Online,
+  has zero inbound rules, requires IMDSv2, and deletes its root volume on
+  termination. Inspector has not yet produced a finding.
 - Local implementation commit `1520b06` adds the lab lifecycle. Its push to
   the existing public remote stopped because GitHub reports the repository is
   archived and read-only. No attempt was made to unarchive it or create a
@@ -50,11 +56,10 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-After Amit explicitly approves the five-add Terraform plan, run the approved
-existing-VPC/subnet apply. Do not create a VPC, subnet, Internet Gateway, NAT
-Gateway, VPC endpoint, route, EIP, or load balancer. The public remote has
-been unarchived and currently contains the committed public-safe lifecycle
-implementation.
+Wait for one Inspector package finding, then collect only its sanitized
+evidence. Do not issue an SSM command without a separate target-bound,
+expiring human approval. If no usable finding is available by the approved
+end-of-day cutoff, destroy the lab and run cleanup verification.
 
 ## Stop conditions
 
