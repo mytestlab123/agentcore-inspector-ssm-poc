@@ -20,6 +20,7 @@ dev = [
 
 [project.scripts]
 agentcore-inspector-ssm-demo = "agentcore_inspector_ssm_poc.demo:main"
+agentcore-inspector-ssm-local-demo = "agentcore_inspector_ssm_poc.local_demo:main"
 agentcore-inspector-ssm-preflight = "agentcore_inspector_ssm_poc.lab_preflight:main"
 agentcore-inspector-ssm-cleanup-check = "agentcore_inspector_ssm_poc.lab_cleanup:main"
 

@@ -19,11 +19,38 @@ An operator can use a CLI or small demo UI to:
 6. observe its SSM execution and sanitized verification result; and
 7. clean up all lab resources at the end of the demonstration.
 
+## Phase order
+
+The project is implemented in two layers that share one safety model.
+
+### Phase 1: local deterministic vulnerability demonstration
+
+The first proof uses a tiny repository fixture and Trivy. A pinned, deliberately
+vulnerable dependency is scanned from its lockfile, converted into sanitized
+typed evidence, turned into an exact fixed-version proposal, checked by
+deterministic policy, held for explicit approval, updated, tested, and scanned
+again. Phase 1 creates no AWS resources, does not require Docker, makes no
+paid-model call, and never executes arbitrary shell text from scanner or model
+output.
+
+Phase 1 is complete only when the baseline finding and the post-fix clean
+result are both captured by a repeatable repo-owned command.
+
+### Phase 2: AWS adapter demonstration
+
+After Phase 1, the same evidence and policy contracts are connected to one
+real Amazon Inspector finding for one disposable EC2 target. The workflow
+remains read-only until a separate target-bound, expiring approval authorizes
+one narrowly scoped SSM remediation, followed by verification and cleanup.
+
+Phase 2 includes AWS runtime, Inspector timing, cost, IAM, and Terraform
+cleanup gates. It must not broaden the Phase 1 tool or target policy.
+
 ## Required scope
 
-- Python, Strands Agents SDK, configurable Bedrock model, Bedrock AgentCore,
-  Amazon Inspector, EC2, SSM, Pydantic-style typed contracts, and Terraform
-  for disposable lab infrastructure.
+- Python, Trivy, a small npm or Python dependency fixture, Strands Agents SDK,
+  configurable Bedrock model, Bedrock AgentCore, Amazon Inspector, EC2, SSM,
+  Pydantic-style typed contracts, and Terraform for the later disposable lab.
 - Three bounded responsibilities: triage, remediation planning, and
   verification. Keep orchestration explicit and simple.
 - Read-only investigation is the default mode.

@@ -45,6 +45,15 @@ security and CloudOps MVP.
 - The lifecycle, static-key profile handling, existing-network preflight,
   bounded watcher, and old-fixture validation are published to the public
   remote through the current branch head.
+- The project now has an explicit two-layer plan in
+  `docs/POC-PHASE-PLAN.md`: Phase 1 is a local Trivy/npm deterministic demo;
+  Phase 2 reuses the contracts for the AWS Inspector/EC2/SSM adapter.
+- GitHub issue #2 tracks the phase plan and acceptance gates.
+- Phase 1 implementation has started with `fixtures/local-npm-vuln`, typed
+  local scan/proposal/policy/verification contracts, and `scripts/local-demo.sh`.
+  A real baseline run found five Trivy CVEs in `lodash@4.17.20`; the unapproved
+  run stopped before mutation, and the approved disposable-copy run updated to
+  `4.18.0`, passed the fixture test, and produced a clean rescan.
 
 ## Confirmed decisions
 
@@ -57,12 +66,10 @@ security and CloudOps MVP.
 
 ## Next implementation step
 
-Wait for one Inspector package finding, then collect only its sanitized
-evidence. Do not issue an SSM command without the separate target-bound,
-expiring human approval required by `SPEC.md`. If no usable finding is
-available by the eight-hour watcher deadline,
-`scripts/await-inspector-finding.sh` destroys the lab and runs cleanup
-verification.
+Finish and validate the local Trivy/npm lane first. Then connect the shared
+contracts to one real Inspector finding. Do not issue an SSM command without
+the separate target-bound, expiring human approval required by `SPEC.md`.
+The AWS lab remains destroyed until Phase 2 is explicitly started.
 
 ## Stop conditions
 

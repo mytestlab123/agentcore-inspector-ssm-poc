@@ -63,6 +63,41 @@ uv run agentcore-inspector-ssm-demo
 The demo returns an approval-pending SSM patch recommendation for
 `FINDING_01`; it does not execute a command or contact AWS.
 
+## Two-layer demonstration order
+
+The MVP is built in two layers with the same safety boundary.
+
+### Phase 1: local deterministic vulnerability demonstration
+
+This phase uses a tiny npm fixture pinned to an intentionally vulnerable
+dependency. Trivy produces the baseline JSON finding; the workflow sanitizes
+it, proposes an exact fixed version, waits for explicit approval, updates a
+disposable copy, runs the fixture test, and rescans.
+
+```bash
+# Baseline scan and proposal; stops before changing anything.
+scripts/local-demo.sh
+
+# Explicit approval: updates only the allow-listed dependency in a disposable copy.
+scripts/local-demo.sh --approve
+```
+
+The command creates only local evidence under `~/.AGENTS-temp/va_agent/` and
+does not require Docker, AWS, ECR, SSM, or a paid model. The fixture is
+intentionally vulnerable but contains no malware, exploit payload, listener,
+credential, or destructive behavior.
+
+### Phase 2: AWS adapter demonstration
+
+After Phase 1 is green, the same typed proposal and deterministic policy are
+connected to one real Amazon Inspector finding for one disposable EC2 target.
+The AWS path remains read-only until a separate target-bound, expiring human
+approval authorizes a narrowly scoped SSM action. Terraform destroy and tagged
+cleanup verification remain mandatory.
+
+See [docs/POC-PHASE-PLAN.md](docs/POC-PHASE-PLAN.md) for the complete phase
+order, acceptance gates, and non-goals.
+
 ## AWS read-only adapter
 
 The repository now includes a Boto3-backed evidence source for one explicitly

@@ -98,3 +98,61 @@ class WorkflowResult(Contract):
     policy: PolicyDecision | None = None
     verification: VerificationResult
     errors: tuple[str, ...] = ()
+
+
+class LocalVulnerability(Contract):
+    """Sanitized Trivy finding for the local deterministic fixture."""
+
+    vulnerability_id: str = Field(pattern=r"^CVE-[0-9]{4}-[0-9]{4,}$")
+    package_name: str = Field(pattern=r"^[a-z0-9_.-]+$")
+    installed_version: str = Field(pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$")
+    fixed_version: str | None = Field(default=None, pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$")
+    severity: Literal["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
+
+
+class LocalScanEvidence(Contract):
+    """Model-visible evidence projected from a local Trivy JSON report."""
+
+    artifact_alias: Literal["LOCAL_FIXTURE_01"]
+    package_manager: Literal["NPM"]
+    scanner: Literal["TRIVY"]
+    scan_status: Literal["FINDINGS", "CLEAN"]
+    vulnerabilities: tuple[LocalVulnerability, ...]
+
+
+class LocalRemediationProposal(Contract):
+    """Exact-version local update proposal; never an arbitrary shell command."""
+
+    artifact_alias: Literal["LOCAL_FIXTURE_01"]
+    package_manager: Literal["NPM"]
+    package_name: str = Field(pattern=r"^[a-z0-9_.-]+$")
+    from_version: str = Field(pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$")
+    to_version: str = Field(pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$")
+    finding_ids: tuple[str, ...]
+    action: Literal["UPDATE_NPM_LOCKFILE"]
+    requires_approval: Literal[True]
+    rationale: str = Field(min_length=1, max_length=280)
+
+
+class LocalPolicyDecision(Contract):
+    """Default-deny decision for the local fixture update."""
+
+    allowed: bool
+    reason_code: Literal[
+        "APPROVAL_REQUIRED",
+        "NO_FINDINGS",
+        "PACKAGE_MISMATCH",
+        "VERSION_MISMATCH",
+        "FIX_NOT_AVAILABLE",
+        "UNSUPPORTED_ACTION",
+    ]
+    execution_state: Literal["ADVISORY_ONLY", "AWAITING_APPROVAL", "BLOCKED"]
+    reason: str
+
+
+class LocalVerificationResult(Contract):
+    """Before/after result for the selected local finding set."""
+
+    state: Literal["NOT_STARTED", "PASSED", "FAILED"]
+    remaining_finding_ids: tuple[str, ...] = ()
+    reason: str
