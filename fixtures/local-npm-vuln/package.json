@@ -1,0 +1,12 @@
+{
+  "name": "local-npm-vulnerability-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Safe local fixture for the Inspector-to-agent learning flow.",
+  "scripts": {
+    "test": "node app.js"
+  },
+  "dependencies": {
+    "lodash": "4.17.20"
+  }
+}

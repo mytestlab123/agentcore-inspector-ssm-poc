@@ -1,0 +1,9 @@
+# Copy is not required: scripts/lab.sh generates an ignored local file after
+# passing AWS preflight. This example documents the expected shapes only.
+aws_profile         = "amit"
+aws_region          = "ap-southeast-1"
+expected_account_id = "ACCOUNT_ID_LOCAL_ONLY"
+subnet_id           = "SUBNET_ID_LOCAL_ONLY"
+lab_ami_id          = "AMI_ID_LOCAL_ONLY"
+ttl                 = "DD-MM-YY"
+created_on          = "YYYY-MM-DD"
